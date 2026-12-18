@@ -25,7 +25,7 @@ export const invitationConfig = {
      *  - x, y: centro de la flor (desde la esquina superior izquierda)
      *  - diameter: diámetro del área clickeable, en % del ancho del video
      */
-    flower: { x: 21.9, y: 74.4, diameter: 68 },
+    flower: { x: 48.9, y: 74.4, diameter: 28 },
   },
 
   /** Marco de ayuda que aparece arriba a la derecha cuando termina el video. */
