@@ -15,12 +15,13 @@ Invitación web interactiva hecha con **Next.js (App Router) + React + TypeScrip
 
 ## Estado actual (placeholders)
 
-Todavía no están los assets ni el diseño definitivo, así que hay elementos de ejemplo listos para reemplazar:
+El video final ya está integrado. Quedan algunos elementos de ejemplo listos para reemplazar:
 
 | Elemento | Estado actual | Dónde se reemplaza |
 | --- | --- | --- |
-| Video | Video de ejemplo (8 s, zoom lento) armado con el cuadro de referencia de la abeja y la flor morada | `public/videos/invitacion.mp4` |
-| Poster / respaldo | Primer y último cuadro del video de ejemplo | `public/images/poster.jpg`, `public/images/final-frame.jpg` |
+| Video | Video final "cara aurorita" (1920×1080, 19 s, con audio; H.264 High@4.1 + AAC 160k, ~4,4 MB; audio normalizado a ≈ -16 LUFS) | `public/videos/invitacion.mp4` |
+| Poster / respaldo | Primer y último cuadro del video final | `public/images/poster.jpg`, `public/images/final-frame.jpg` |
+| Flor clickeable | Calibrada sobre el último cuadro del video final (`x: 48.9, y: 74.4, diameter: 28`) | `video.flower` en `src/config/invitation.ts` |
 | Imagen de invitación | Tarjeta de ejemplo "Aurorita" (1080×1350) | `public/images/invitacion.png` |
 | Fondo del menú | Imagen ilustrada de flores (upscale 4x de la referencia, 1452×2520), mostrada completa y a escala sobre un fondo desenfocado | `public/images/menu-bg.jpg` |
 | Ubicación | Coordenadas provisorias (Santiago, Chile) | `location` en `src/config/invitation.ts` |
