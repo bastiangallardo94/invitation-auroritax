@@ -67,15 +67,20 @@ Todo lo editable está en **`src/config/invitation.ts`**:
 
 Reemplaza `public/images/invitacion.png` por la imagen final (se recomienda formato vertical 4:5, por ejemplo 1080×1350). El modal la muestra completa, ajustándola al alto de la pantalla. Si usas otro nombre o formato, actualiza `invitation.image` en la configuración.
 
-## Publicar en GitHub Pages (opcional)
+## Publicación en GitHub Pages
 
-El proyecto soporta un `basePath` mediante `NEXT_PUBLIC_BASE_PATH`:
+El repo incluye `.github/workflows/deploy.yml`: en cada push a `main` compila el proyecto con `NEXT_PUBLIC_BASE_PATH` y publica `out/` en GitHub Pages.
+
+- URL: https://bastiangallardo94.github.io/invitation-auroritax/
+- Para que funcione, en **Settings → Pages** la fuente debe ser **GitHub Actions** (ya quedó configurado en este repo).
+
+Para construir manualmente para un subdirectorio:
 
 ```bash
 NEXT_PUBLIC_BASE_PATH=/invitation-auroritax npm run build
 ```
 
-Eso genera `out/` con todas las rutas prefijadas para `https://usuario.github.io/invitation-auroritax/`. Solo hay que publicar el contenido de `out/` (por ejemplo con `actions/deploy-pages`). En Vercel o Netlify no se necesita `basePath`.
+En Vercel o Netlify no se necesita `basePath` (basta con `npm run build` y publicar `out/`).
 
 ## Estructura
 
