@@ -1,0 +1,79 @@
+/**
+ * Configuración central de la invitación.
+ * Todo lo que probablemente quieras cambiar (textos, video, flor, botones,
+ * ubicación y WhatsApp) vive en este archivo.
+ */
+
+export type Point = { x: number; y: number };
+
+export const invitationConfig = {
+  /** Nombre que se muestra en la pantalla de inicio (si el navegador bloquea el autoplay). */
+  eventName: "Aurorita",
+
+  video: {
+    /** Video local. Reemplaza el archivo en public/videos/invitacion.mp4 */
+    src: "/videos/invitacion.mp4",
+    /** Imagen que se ve mientras carga el video. */
+    poster: "/images/poster.jpg",
+    /** Si el video no carga, se muestra esta imagen y luego aparecen el aviso y la flor. */
+    fallbackImage: "/images/final-frame.jpg",
+    /** Espera antes de mostrar el aviso cuando se usa la imagen de respaldo. */
+    fallbackDelayMs: 2400,
+    /**
+     * Flor del último cuadro del video que la persona debe presionar.
+     * Coordenadas en % relativas al cuadro completo del video (no al viewport):
+     *  - x, y: centro de la flor (desde la esquina superior izquierda)
+     *  - diameter: diámetro del área clickeable, en % del ancho del video
+     */
+    flower: { x: 49.1, y: 54.8, diameter: 29 },
+  },
+
+  /** Marco de ayuda que aparece arriba a la derecha cuando termina el video. */
+  hint: {
+    title: "¡Haz clic en la flor!",
+    subtitle: "Presiona la flor para continuar",
+    ariaLabel: "Presionar la flor para continuar",
+  },
+
+  /**
+   * Posición de cada botón, en % del viewport (el punto es el centro del botón).
+   *  - desktop: pantallas grandes / horizontales
+   *  - compact: pantallas angostas o bajas (celulares)
+   * Estos valores son provisionales: luego definimos el lugar definitivo.
+   */
+  buttons: {
+    invitation: { desktop: { x: 16, y: 42 }, compact: { x: 50, y: 56 } },
+    location: { desktop: { x: 84, y: 42 }, compact: { x: 50, y: 70 } },
+    rsvp: { desktop: { x: 50, y: 85 }, compact: { x: 50, y: 84 } },
+  } satisfies Record<string, { desktop: Point; compact: Point }>,
+
+  invitation: {
+    /** Imagen que se abre dentro del modal. Reemplaza public/images/invitacion.png */
+    image: "/images/invitacion.png",
+    alt: "Invitación de Aurorita",
+  },
+
+  location: {
+    /** Coordenadas para Google Maps. Provisional: reemplazar por la ubicación real. */
+    lat: -33.4489,
+    lng: -70.6693,
+  },
+
+  whatsapp: {
+    /** Número en formato internacional, sin "+" ni espacios. */
+    phone: "56923701829",
+    /** Mensaje que se escribe automáticamente al abrir WhatsApp. */
+    message:
+      "¡Hola! 🐝🌸 Confirmo mi asistencia a la invitación de Aurorita. ¡Muchas gracias!",
+  },
+} as const;
+
+export function getMapsUrl(): string {
+  const { lat, lng } = invitationConfig.location;
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+}
+
+export function getWhatsAppUrl(): string {
+  const { phone, message } = invitationConfig.whatsapp;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}

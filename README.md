@@ -1,0 +1,106 @@
+# Invitación Aurorita 🐝🌸
+
+Invitación web interactiva hecha con **Next.js (App Router) + React + TypeScript**, con estética de la Abejita Chiquitita: cielo celeste, flores de colores, pasto verde y letras redondas.
+
+## Flujo
+
+1. **Video a pantalla completa**: al cargar la página se intenta reproducir `public/videos/invitacion.mp4` ocupando toda la pantalla (`object-fit: cover`).
+   - Si el navegador bloquea el autoplay con sonido, aparece una pantalla **"Toca para comenzar"**; al tocarla el video se reproduce con audio.
+   - Si el video no existe o falla, se muestra `public/images/final-frame.jpg` y el flujo continúa automáticamente.
+2. **Aviso + flor**: cuando termina el video, el último cuadro queda de fondo y aparece un marco arriba a la derecha: **"¡Haz clic en la flor!"**. La flor del video queda marcada con un anillo animado y es clickeable.
+3. **Menú**: al presionar la flor aparece una explosión de pétalos y 3 botones alrededor del centro:
+   - **Invitación**: abre un modal con la imagen de la invitación.
+   - **Ubicación**: abre Google Maps con la ubicación configurada.
+   - **Confirmar Asistencia**: abre WhatsApp al `+56 9 2370 1829` con un mensaje preescrito.
+
+## Estado actual (placeholders)
+
+Todavía no están los assets ni el diseño definitivo, así que hay elementos de ejemplo listos para reemplazar:
+
+| Elemento | Estado actual | Dónde se reemplaza |
+| --- | --- | --- |
+| Video | Video de ejemplo (8 s, zoom lento) armado con el cuadro de referencia de la abeja y la flor morada | `public/videos/invitacion.mp4` |
+| Poster / respaldo | Primer y último cuadro del video de ejemplo | `public/images/poster.jpg`, `public/images/final-frame.jpg` |
+| Imagen de invitación | Tarjeta de ejemplo "Aurorita" (1080×1350) | `public/images/invitacion.png` |
+| Ubicación | Coordenadas provisorias (Santiago, Chile) | `location` en `src/config/invitation.ts` |
+| Posición de botones | Triángulo alrededor del centro en desktop, columna centrada en celular | `buttons` en `src/config/invitation.ts` |
+| Forma de botones | Píldoras de colores con borde blanco (provisional) | `src/components/ActionButtons.tsx` + `src/app/globals.css` |
+| Textos / nombre | "Aurorita" | `src/config/invitation.ts` |
+
+## Cómo correr
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # exportación estática en out/
+npm run typecheck
+```
+
+El proyecto usa `output: "export"`, así que `npm run build` genera archivos estáticos en `out/` que se pueden publicar en cualquier hosting (Vercel, Netlify, Cloudflare Pages, GitHub Pages, etc.).
+
+## Configuración
+
+Todo lo editable está en **`src/config/invitation.ts`**:
+
+- `video.src`, `video.poster`, `video.fallbackImage`, `video.fallbackDelayMs`.
+- `video.flower`: zona clickeable de la flor en el **último cuadro del video**, en porcentajes del cuadro completo del video (no del viewport):
+  - `x`: centro horizontal (0–100, desde la izquierda).
+  - `y`: centro vertical (0–100, desde arriba).
+  - `diameter`: diámetro del área clickeable en % del ancho del video.
+  - La posición se recalcula con el rectángulo real del video (`object-fit: cover`), así que queda alineada en desktop y celular.
+- `hint`: textos del marco de ayuda.
+- `buttons`: posición de cada botón en % del viewport (`desktop` y `compact`). El punto es el centro del botón. `compact` se usa en pantallas de hasta 720 px de ancho o menos de 500 px de alto.
+- `invitation.image` / `invitation.alt`: imagen y texto alternativo del modal.
+- `location.lat` / `location.lng`: ubicación para Google Maps.
+- `whatsapp.phone` (sin `+` ni espacios) y `whatsapp.message`.
+
+## Cómo reemplazar el video
+
+1. Exporta el video final como **MP4 (H.264 + AAC)** y déjalo en `public/videos/invitacion.mp4` (mismo nombre: no hay que tocar código).
+2. Si quieres actualizar el poster y la imagen de respaldo, reemplaza `public/images/poster.jpg` y `public/images/final-frame.jpg`.
+3. Ajusta `video.flower` en `src/config/invitation.ts` según el último cuadro del video real:
+   - Abre una captura del último cuadro (por ejemplo `final-frame.jpg`) y anota el ancho `W` y alto `H` de la imagen.
+   - `x = centro_x / W * 100`, `y = centro_y / H * 100`, `diameter = ancho_flor / W * 100` (deja un margen para que sea fácil de tocar).
+4. Nota para celulares en vertical: como el video ocupa toda la pantalla con `object-fit: cover`, se recortan los costados. Conviene que la flor quede cerca del centro horizontal del cuadro final.
+
+## Cómo reemplazar la invitación
+
+Reemplaza `public/images/invitacion.png` por la imagen final (se recomienda formato vertical 4:5, por ejemplo 1080×1350). El modal la muestra completa, ajustándola al alto de la pantalla. Si usas otro nombre o formato, actualiza `invitation.image` en la configuración.
+
+## Publicar en GitHub Pages (opcional)
+
+El proyecto soporta un `basePath` mediante `NEXT_PUBLIC_BASE_PATH`:
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/invitation-auroritax npm run build
+```
+
+Eso genera `out/` con todas las rutas prefijadas para `https://usuario.github.io/invitation-auroritax/`. Solo hay que publicar el contenido de `out/` (por ejemplo con `actions/deploy-pages`). En Vercel o Netlify no se necesita `basePath`.
+
+## Estructura
+
+```
+public/
+  images/         poster, final-frame e invitación (placeholders)
+  videos/         invitacion.mp4 (placeholder)
+src/
+  app/            layout, page, estilos globales, fuentes locales, ícono
+  components/
+    InvitationExperience.tsx   máquina de estados del flujo (intro → flor → menú)
+    VideoStage.tsx             video fullscreen, autoplay, fallback
+    HintCallout.tsx            marco de ayuda arriba a la derecha
+    FlowerHotspot.tsx          flor clickeable alineada al video
+    PetalBurst.tsx             pétalos al presionar la flor
+    ActionButtons.tsx          los 3 botones
+    InvitationModal.tsx        modal con la imagen (<dialog> nativo)
+    icons.tsx                  íconos SVG
+  config/invitation.ts         toda la configuración editable
+  lib/                         geometría (object-fit: cover) y rutas con basePath
+```
+
+## Notas
+
+- El autoplay con sonido suele estar bloqueado por los navegadores; por eso existe la pantalla "Toca para comenzar". En cuanto el video tiene pista de audio real, esa pantalla aparecerá en la mayoría de los casos.
+- El modal usa `<dialog>` nativo: cierra con `Escape`, con el botón ✕ y haciendo clic fuera.
+- Se respeta `prefers-reduced-motion` para reducir animaciones.
+- Fuentes locales (sin CDN): Baloo 2 y Fredoka en `src/app/fonts/`.
