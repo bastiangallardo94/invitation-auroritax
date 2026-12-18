@@ -8,12 +8,7 @@ import {
   type SyntheticEvent,
 } from "react";
 import { invitationConfig } from "@/config/invitation";
-import {
-  getContainRect,
-  getCoverRect,
-  type Rect,
-  type Size,
-} from "@/lib/geometry";
+import { getContainRect, type Rect, type Size } from "@/lib/geometry";
 import { withBasePath } from "@/lib/paths";
 import ActionButtons from "./ActionButtons";
 import FlowerHotspot from "./FlowerHotspot";
@@ -98,9 +93,10 @@ export default function InvitationExperience() {
     return () => window.clearTimeout(timeout);
   }, [burst]);
 
-  // Rectángulo que ocupa el video con object-fit: cover + zona de la flor.
+  // Rectángulo que ocupa el video con object-fit: contain (completo, a escala)
+  // + zona clickeable de la flor.
   const flower = invitationConfig.video.flower;
-  const videoRect = getCoverRect(viewport, mediaSize);
+  const videoRect = getContainRect(viewport, mediaSize);
   const hotspot = {
     x: videoRect.left + (flower.x / 100) * videoRect.width,
     y: videoRect.top + (flower.y / 100) * videoRect.height,

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type SyntheticEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type SyntheticEvent,
+} from "react";
 import { invitationConfig } from "@/config/invitation";
 import type { Size } from "@/lib/geometry";
 import { withBasePath } from "@/lib/paths";
@@ -12,19 +18,54 @@ type VideoStageProps = {
 };
 
 /**
- * Video local a pantalla completa (object-fit: cover).
+ * Video local a pantalla completa.
+ * - El video se muestra completo y a escala (object-fit: contain, 16:9), sin
+ *   recortes ni zoom. Una copia muda y desenfocada del mismo video rellena el
+ *   resto de la pantalla (bordes), igual que el fondo del menú.
  * - Intenta reproducir automáticamente con sonido.
  * - Si el navegador bloquea el autoplay, muestra un botón "Toca para comenzar".
  * - Si el video no existe o falla, usa una imagen de respaldo y avanza solo.
  */
 export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const backdropRef = useRef<HTMLVideoElement>(null);
   const [blocked, setBlocked] = useState(false);
   const [failed, setFailed] = useState(false);
 
   const fail = useCallback(() => {
     setBlocked(false);
     setFailed(true);
+  }, []);
+
+  /** Mantiene el video de fondo (mudo y desenfocado) sincronizado con el principal. */
+  const syncBackdrop = useCallback(() => {
+    const video = videoRef.current;
+    const backdrop = backdropRef.current;
+    if (!video || !backdrop) return;
+
+    backdrop.muted = true;
+    if (video.paused || video.ended) {
+      if (!backdrop.paused) backdrop.pause();
+      return;
+    }
+
+    if (backdrop.paused) {
+      void backdrop.play().catch(() => {});
+    }
+    if (backdrop.playbackRate !== video.playbackRate) {
+      backdrop.playbackRate = video.playbackRate;
+    }
+    if (Math.abs(backdrop.currentTime - video.currentTime) > 0.25) {
+      try {
+        backdrop.currentTime = video.currentTime;
+      } catch {
+        // Si el navegador aún no permite seek, se reintenta en el siguiente timeupdate.
+      }
+    }
+  }, []);
+
+  const pauseBackdrop = useCallback(() => {
+    backdropRef.current?.pause();
   }, []);
 
   const tryPlay = useCallback(async () => {
@@ -35,7 +76,9 @@ export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
       video.muted = false;
       await video.play();
       setBlocked(false);
+      syncBackdrop();
     } catch (error) {
+      pauseBackdrop();
       if (video.error) {
         fail();
         return;
@@ -44,11 +87,12 @@ export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
       // AbortError ocurre cuando play() se interrumpe (p. ej. StrictMode en dev).
       if (name !== "AbortError") setBlocked(true);
     }
-  }, [fail]);
+  }, [fail, pauseBackdrop, syncBackdrop]);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video || failed) return;
+    if (backdropRef.current) backdropRef.current.muted = true;
 
     // El error de carga puede ocurrir antes de que React hidrate, así que
     // escuchamos el evento nativo y además revisamos si ya falló.
@@ -64,6 +108,7 @@ export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
     return () => {
       video.removeEventListener("error", handleError);
       video.pause();
+      backdropRef.current?.pause();
     };
   }, [failed, fail, tryPlay]);
 
@@ -88,31 +133,73 @@ export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
     }
   };
 
+  const handleEnded = () => {
+    // El fondo va sincronizado con el video principal, así que al terminar
+    // ambos quedan en el último cuadro (el fondo, desenfocado).
+    if (backdropRef.current && !backdropRef.current.paused) {
+      backdropRef.current.pause();
+    }
+    onEnded();
+  };
+
+  const videoSrc = withBasePath(invitationConfig.video.src);
+  const posterSrc = withBasePath(invitationConfig.video.poster);
+  const fallbackSrc = withBasePath(invitationConfig.video.fallbackImage);
+
   return (
     <div className="video-stage">
       {failed ? (
-        <img
-          className="video-stage__media"
-          src={withBasePath(invitationConfig.video.fallbackImage)}
-          alt=""
-          draggable={false}
-          onLoad={handleFallbackLoad}
-        />
+        <>
+          <img
+            className="video-stage__backdrop"
+            src={fallbackSrc}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
+          <img
+            className="video-stage__media"
+            src={fallbackSrc}
+            alt=""
+            draggable={false}
+            onLoad={handleFallbackLoad}
+          />
+        </>
       ) : (
-        <video
-          ref={videoRef}
-          className="video-stage__media"
-          src={withBasePath(invitationConfig.video.src)}
-          poster={withBasePath(invitationConfig.video.poster)}
-          playsInline
-          preload="auto"
-          controls={false}
-          disablePictureInPicture
-          tabIndex={-1}
-          aria-label={`Video de la invitación de ${invitationConfig.eventName}`}
-          onLoadedMetadata={handleLoadedMetadata}
-          onEnded={onEnded}
-        />
+        <>
+          {/* Copia muda y desenfocada que rellena los bordes de la pantalla */}
+          <video
+            ref={backdropRef}
+            className="video-stage__backdrop"
+            src={videoSrc}
+            poster={posterSrc}
+            muted
+            playsInline
+            preload="auto"
+            tabIndex={-1}
+            aria-hidden="true"
+            disablePictureInPicture
+          />
+          {/* Video principal: completo y a escala (object-fit: contain) */}
+          <video
+            ref={videoRef}
+            className="video-stage__media"
+            src={videoSrc}
+            poster={posterSrc}
+            playsInline
+            preload="auto"
+            controls={false}
+            disablePictureInPicture
+            tabIndex={-1}
+            aria-label={`Video de la invitación de ${invitationConfig.eventName}`}
+            onLoadedMetadata={handleLoadedMetadata}
+            onPlay={syncBackdrop}
+            onPause={pauseBackdrop}
+            onSeeked={syncBackdrop}
+            onTimeUpdate={syncBackdrop}
+            onEnded={handleEnded}
+          />
+        </>
       )}
 
       {blocked && !failed ? (

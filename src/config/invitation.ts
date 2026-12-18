@@ -30,9 +30,9 @@ export const invitationConfig = {
 
   /** Marco de ayuda que aparece arriba a la derecha cuando termina el video. */
   hint: {
-    title: "¡Haz clic en la flor!",
+    title: "Ayuda a Aurorita a polinizar",
     subtitle: "Presiona la flor para continuar",
-    ariaLabel: "Presionar la flor para continuar",
+    ariaLabel: "Ayuda a Aurorita a polinizar. Presionar la flor para continuar",
   },
 
   /** Imagen que ocupa toda la pantalla cuando se presiona la flor. */
@@ -60,9 +60,9 @@ export const invitationConfig = {
   },
 
   location: {
-    /** Coordenadas para Google Maps. Provisional: reemplazar por la ubicación real. */
-    lat: -33.4489,
-    lng: -70.6693,
+    /** Coordenadas para Google Maps. */
+    lat: -33.634346,
+    lng: -71.248665,
   },
 
   whatsapp: {
@@ -76,7 +76,7 @@ export const invitationConfig = {
 
 export function getMapsUrl(): string {
   const { lat, lng } = invitationConfig.location;
-  return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
+  return `https://maps.google.com/?q=${lat},${lng}`;
 }
 
 export function getWhatsAppUrl(): string {

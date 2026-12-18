@@ -4,10 +4,10 @@ Invitación web interactiva hecha con **Next.js (App Router) + React + TypeScrip
 
 ## Flujo
 
-1. **Video a pantalla completa**: al cargar la página se intenta reproducir `public/videos/invitacion.mp4` ocupando toda la pantalla (`object-fit: cover`).
+1. **Video a pantalla completa**: al cargar la página se intenta reproducir `public/videos/invitacion.mp4` **completo y a escala** (`object-fit: contain`, 16:9, sin recortes ni zoom); una copia muda y desenfocada del mismo video rellena los bordes de la pantalla.
    - Si el navegador bloquea el autoplay con sonido, aparece una pantalla **"Toca para comenzar"**; al tocarla el video se reproduce con audio.
    - Si el video no existe o falla, se muestra `public/images/final-frame.jpg` y el flujo continúa automáticamente.
-2. **Aviso + flor**: cuando termina el video, el último cuadro queda de fondo y aparece un marco arriba a la derecha: **"¡Haz clic en la flor!"**. La flor del video queda marcada con un anillo animado y es clickeable.
+2. **Aviso + flor**: cuando termina el video, el último cuadro queda de fondo y aparece un marco arriba a la derecha: **"Ayuda a Aurorita a polinizar"**. La flor del video queda marcada con un anillo animado y es clickeable.
 3. **Menú**: al presionar la flor aparece una explosión de pétalos y se muestra la imagen `public/images/menu-bg.jpg` **completa y a escala** (`object-fit: contain`, centrada y sin recortes ni distorsión); una copia desenfocada de la misma imagen rellena el resto de la pantalla. Sobre la imagen se muestran 3 botones con **forma de flor amarilla** (SVG sin fondo, con ícono y texto adentro), ordenados en vertical y alternados **derecha / izquierda / derecha**, repartidos de manera homogénea:
    - **Invitación**: abre un modal con la imagen de la invitación.
    - **Ubicación**: abre Google Maps con la ubicación configurada.
@@ -24,7 +24,7 @@ El video final ya está integrado. Quedan algunos elementos de ejemplo listos pa
 | Flor clickeable | Calibrada sobre el último cuadro del video final (`x: 48.9, y: 74.4, diameter: 28`) | `video.flower` en `src/config/invitation.ts` |
 | Imagen de invitación | Tarjeta de ejemplo "Aurorita" (1080×1350) | `public/images/invitacion.png` |
 | Fondo del menú | Imagen ilustrada de flores (upscale 4x de la referencia, 1452×2520), mostrada completa y a escala sobre un fondo desenfocado | `public/images/menu-bg.jpg` |
-| Ubicación | Coordenadas provisorias (Santiago, Chile) | `location` en `src/config/invitation.ts` |
+| Ubicación | Coordenadas `-33.634346, -71.248665` → `https://maps.google.com/?q=-33.634346,-71.248665` | `location` en `src/config/invitation.ts` |
 | Posición de botones | Verticales y alternados derecha / izquierda / derecha (x: 68/32/68 % del área de la imagen, y: 19/50/81 %) | `buttons` en `src/config/invitation.ts` |
 | Forma de botones | Flor amarilla de 8 pétalos en SVG (sin fondo), con ícono y texto adentro | `src/components/ActionButtons.tsx`, `src/components/flowerBlobPath.ts`, `src/app/globals.css` |
 | Textos / nombre | "Aurorita" | `src/config/invitation.ts` |
@@ -49,12 +49,12 @@ Todo lo editable está en **`src/config/invitation.ts`**:
   - `x`: centro horizontal (0–100, desde la izquierda).
   - `y`: centro vertical (0–100, desde arriba).
   - `diameter`: diámetro del área clickeable en % del ancho del video.
-  - La posición se recalcula con el rectángulo real del video (`object-fit: cover`), así que queda alineada en desktop y celular.
+  - La posición se recalcula con el rectángulo real del video (`object-fit: contain`), así que queda alineada en cualquier pantalla.
 - `hint`: textos del marco de ayuda.
 - `menu.background`: imagen que se muestra completa y a escala al presionar la flor.
 - `buttons`: posición de cada botón en % del **área que ocupa la imagen del menú** (`x`, `y`); el punto es el centro del botón. Por defecto: Invitación derecha arriba, Ubicación izquierda al centro y Confirmar Asistencia derecha abajo. El tamaño de los botones se calcula según el ancho de la imagen y el alto del viewport (variable CSS `--blob-size` en `.action-menu`), y la imagen se mide automáticamente al cargar para calcular su rectángulo `contain`.
 - `invitation.image` / `invitation.alt`: imagen y texto alternativo del modal.
-- `location.lat` / `location.lng`: ubicación para Google Maps.
+- `location.lat` / `location.lng`: ubicación para Google Maps (se abre como `https://maps.google.com/?q=lat,lng`).
 - `whatsapp.phone` (sin `+` ni espacios) y `whatsapp.message`.
 
 ## Cómo reemplazar el video
@@ -64,7 +64,7 @@ Todo lo editable está en **`src/config/invitation.ts`**:
 3. Ajusta `video.flower` en `src/config/invitation.ts` según el último cuadro del video real:
    - Abre una captura del último cuadro (por ejemplo `final-frame.jpg`) y anota el ancho `W` y alto `H` de la imagen.
    - `x = centro_x / W * 100`, `y = centro_y / H * 100`, `diameter = ancho_flor / W * 100` (deja un margen para que sea fácil de tocar).
-4. Nota para celulares en vertical: como el video ocupa toda la pantalla con `object-fit: cover`, se recortan los costados. Conviene que la flor quede cerca del centro horizontal del cuadro final.
+4. El video se muestra siempre completo y proporcional (`object-fit: contain`): si su proporción no coincide con la pantalla, los bordes se rellenan con una copia desenfocada del mismo video y la zona de la flor sigue quedando alineada.
 
 ## Cómo reemplazar la invitación
 
