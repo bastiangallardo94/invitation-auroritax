@@ -7,10 +7,13 @@ import {
   invitationConfig,
   type Point,
 } from "@/config/invitation";
+import type { Rect } from "@/lib/geometry";
 import { BLOB_PATH } from "./flowerBlobPath";
 import { ChatIcon, EnvelopeIcon, PinIcon } from "./icons";
 
 type ActionButtonsProps = {
+  menuRect: Rect;
+  blobSize: number;
   onOpenInvitation: () => void;
 };
 
@@ -62,7 +65,6 @@ function FlowerBlob() {
     <svg
       className="action-btn__blob"
       viewBox="0 0 1000 1000"
-      preserveAspectRatio="none"
       aria-hidden="true"
       focusable="false"
     >
@@ -89,17 +91,30 @@ function FlowerBlob() {
 
 /**
  * Tres botones con forma de flor amarilla, ordenados en vertical y alternados
- * derecha / izquierda / derecha. Las posiciones se ajustan en
+ * derecha / izquierda / derecha. Las posiciones (en % del área de la imagen
+ * del menú, que se muestra completa y a escala) se ajustan en
  * src/config/invitation.ts (buttons).
  */
-export default function ActionButtons({ onOpenInvitation }: ActionButtonsProps) {
+export default function ActionButtons({
+  menuRect,
+  blobSize,
+  onOpenInvitation,
+}: ActionButtonsProps) {
+  const menuStyle = { "--blob-size": `${blobSize}px` } as CSSProperties;
+
   return (
-    <nav className="action-menu" aria-label="Opciones de la invitación">
+    <nav
+      className="action-menu"
+      aria-label="Opciones de la invitación"
+      style={menuStyle}
+    >
       {ACTIONS.map((action) => {
         const position: Point = invitationConfig.buttons[action.id];
+        const centerX = menuRect.left + (position.x / 100) * menuRect.width;
+        const centerY = menuRect.top + (position.y / 100) * menuRect.height;
         const slotStyle = {
-          left: `${position.x}%`,
-          top: `${position.y}%`,
+          left: centerX,
+          top: centerY,
           "--slot-delay": `${action.delayMs}ms`,
           "--float-delay": `${action.floatDelayMs}ms`,
         } as CSSProperties;

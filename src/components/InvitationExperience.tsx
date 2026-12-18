@@ -1,8 +1,19 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type SyntheticEvent,
+} from "react";
 import { invitationConfig } from "@/config/invitation";
-import { getCoverRect, type Size } from "@/lib/geometry";
+import {
+  getContainRect,
+  getCoverRect,
+  type Rect,
+  type Size,
+} from "@/lib/geometry";
 import { withBasePath } from "@/lib/paths";
 import ActionButtons from "./ActionButtons";
 import FlowerHotspot from "./FlowerHotspot";
@@ -14,17 +25,22 @@ import VideoStage from "./VideoStage";
 type Phase = "intro" | "ended" | "menu";
 type Burst = { x: number; y: number; size: number; key: number };
 
+/** Proporción inicial del fondo del menú (se actualiza al cargar la imagen real). */
+const MENU_FALLBACK_SIZE: Size = { width: 1452, height: 2520 };
+
 /**
  * Flujo completo de la invitación:
  *  1. intro: video a pantalla completa (autoplay; si el navegador lo bloquea, botón para comenzar).
  *  2. ended: aviso arriba a la derecha + flor clickeable sobre el último cuadro.
- *  3. menu: al presionar la flor aparecen los 3 botones alrededor del centro.
+ *  3. menu: al presionar la flor se muestra la imagen del menú completa, a escala,
+ *     y aparecen los 3 botones con forma de flor alternados derecha / izquierda / derecha.
  */
 export default function InvitationExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("intro");
   const [viewport, setViewport] = useState<Size>({ width: 0, height: 0 });
   const [mediaSize, setMediaSize] = useState<Size>({ width: 16, height: 9 });
+  const [menuImageSize, setMenuImageSize] = useState<Size>(MENU_FALLBACK_SIZE);
   const [compact, setCompact] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [burst, setBurst] = useState<Burst | null>(null);
@@ -65,6 +81,17 @@ export default function InvitationExperience() {
     );
   }, []);
 
+  const handleMenuImageLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    const image = event.currentTarget;
+    if (image.naturalWidth && image.naturalHeight) {
+      setMenuImageSize((prev) =>
+        prev.width === image.naturalWidth && prev.height === image.naturalHeight
+          ? prev
+          : { width: image.naturalWidth, height: image.naturalHeight },
+      );
+    }
+  };
+
   useEffect(() => {
     if (!burst) return;
     const timeout = window.setTimeout(() => setBurst(null), 950);
@@ -79,6 +106,14 @@ export default function InvitationExperience() {
     y: videoRect.top + (flower.y / 100) * videoRect.height,
     size: (flower.diameter / 100) * videoRect.width,
   };
+
+  // Rectángulo que ocupa la imagen del menú con object-fit: contain (a escala)
+  // y tamaño de los botones en relación con esa imagen.
+  const menuRect: Rect = getContainRect(viewport, menuImageSize);
+  const blobSize = Math.max(
+    112,
+    Math.min(menuRect.width * 0.46, viewport.height * 0.27, 256),
+  );
 
   const handleFlowerClick = () => {
     if (phase !== "ended") return;
@@ -113,11 +148,21 @@ export default function InvitationExperience() {
 
       {phase === "menu" ? (
         <div className="menu-stage">
+          {/* Copia desenfocada que rellena los bordes sin deformar la imagen */}
+          <img
+            className="menu-stage__backdrop"
+            src={withBasePath(invitationConfig.menu.background)}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+          />
+          {/* Imagen completa, a escala (object-fit: contain) */}
           <img
             className="menu-stage__bg"
             src={withBasePath(invitationConfig.menu.background)}
             alt=""
             draggable={false}
+            onLoad={handleMenuImageLoad}
           />
         </div>
       ) : null}
@@ -132,7 +177,11 @@ export default function InvitationExperience() {
       ) : null}
 
       {phase === "menu" ? (
-        <ActionButtons onOpenInvitation={() => setModalOpen(true)} />
+        <ActionButtons
+          menuRect={menuRect}
+          blobSize={blobSize}
+          onOpenInvitation={() => setModalOpen(true)}
+        />
       ) : null}
 
       <InvitationModal open={modalOpen} onClose={() => setModalOpen(false)} />

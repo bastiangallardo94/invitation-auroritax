@@ -31,3 +31,32 @@ export function getCoverRect(container: Size, media: Size): Rect {
     height,
   };
 }
+
+/**
+ * Calcula el rectángulo que ocupa un medio con `object-fit: contain` dentro de
+ * un contenedor: la imagen completa se ve a escala, sin recortes ni distorsión.
+ */
+export function getContainRect(container: Size, media: Size): Rect {
+  if (
+    !container.width ||
+    !container.height ||
+    !media.width ||
+    !media.height
+  ) {
+    return { left: 0, top: 0, width: container.width, height: container.height };
+  }
+
+  const scale = Math.min(
+    container.width / media.width,
+    container.height / media.height,
+  );
+  const width = media.width * scale;
+  const height = media.height * scale;
+
+  return {
+    left: (container.width - width) / 2,
+    top: (container.height - height) / 2,
+    width,
+    height,
+  };
+}

@@ -41,15 +41,16 @@ export const invitationConfig = {
   },
 
   /**
-   * Posición de cada botón, en % del viewport (el punto es el centro del botón).
-   * Están ordenados en vertical y alternados derecha / izquierda / derecha,
-   * repartidos de manera homogénea (19 %, 50 %, 81 %).
-   * Estos valores son provisionales: luego definimos el lugar definitivo.
+   * Posición de cada botón, en % del área que ocupa la imagen del menú
+   * (la imagen se muestra completa, a escala, centrada en la pantalla).
+   * El punto es el centro del botón. Están ordenados en vertical y alternados
+   * derecha / izquierda / derecha, repartidos de manera homogénea
+   * (19 %, 50 %, 81 %).
    */
   buttons: {
-    invitation: { x: 70, y: 19 },
-    location: { x: 30, y: 50 },
-    rsvp: { x: 70, y: 81 },
+    invitation: { x: 68, y: 19 },
+    location: { x: 32, y: 50 },
+    rsvp: { x: 68, y: 81 },
   } satisfies Record<string, Point>,
 
   invitation: {

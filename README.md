@@ -8,7 +8,7 @@ Invitación web interactiva hecha con **Next.js (App Router) + React + TypeScrip
    - Si el navegador bloquea el autoplay con sonido, aparece una pantalla **"Toca para comenzar"**; al tocarla el video se reproduce con audio.
    - Si el video no existe o falla, se muestra `public/images/final-frame.jpg` y el flujo continúa automáticamente.
 2. **Aviso + flor**: cuando termina el video, el último cuadro queda de fondo y aparece un marco arriba a la derecha: **"¡Haz clic en la flor!"**. La flor del video queda marcada con un anillo animado y es clickeable.
-3. **Menú**: al presionar la flor aparece una explosión de pétalos y la imagen `public/images/menu-bg.jpg` ocupa toda la pantalla. Sobre ella se muestran 3 botones con **forma de flor amarilla** (SVG sin fondo, con ícono y texto adentro), ordenados en vertical y alternados **derecha / izquierda / derecha**, repartidos de manera homogénea:
+3. **Menú**: al presionar la flor aparece una explosión de pétalos y se muestra la imagen `public/images/menu-bg.jpg` **completa y a escala** (`object-fit: contain`, centrada y sin recortes ni distorsión); una copia desenfocada de la misma imagen rellena el resto de la pantalla. Sobre la imagen se muestran 3 botones con **forma de flor amarilla** (SVG sin fondo, con ícono y texto adentro), ordenados en vertical y alternados **derecha / izquierda / derecha**, repartidos de manera homogénea:
    - **Invitación**: abre un modal con la imagen de la invitación.
    - **Ubicación**: abre Google Maps con la ubicación configurada.
    - **Confirmar Asistencia**: abre WhatsApp al `+56 9 2370 1829` con un mensaje preescrito.
@@ -22,9 +22,9 @@ Todavía no están los assets ni el diseño definitivo, así que hay elementos d
 | Video | Video de ejemplo (8 s, zoom lento) armado con el cuadro de referencia de la abeja y la flor morada | `public/videos/invitacion.mp4` |
 | Poster / respaldo | Primer y último cuadro del video de ejemplo | `public/images/poster.jpg`, `public/images/final-frame.jpg` |
 | Imagen de invitación | Tarjeta de ejemplo "Aurorita" (1080×1350) | `public/images/invitacion.png` |
-| Fondo del menú | Imagen ilustrada de flores (upscale 4x de la referencia, 1452×2520) | `public/images/menu-bg.jpg` |
+| Fondo del menú | Imagen ilustrada de flores (upscale 4x de la referencia, 1452×2520), mostrada completa y a escala sobre un fondo desenfocado | `public/images/menu-bg.jpg` |
 | Ubicación | Coordenadas provisorias (Santiago, Chile) | `location` en `src/config/invitation.ts` |
-| Posición de botones | Verticales y alternados derecha / izquierda / derecha (x: 70/30/70 %, y: 19/50/81 %) | `buttons` en `src/config/invitation.ts` |
+| Posición de botones | Verticales y alternados derecha / izquierda / derecha (x: 68/32/68 % del área de la imagen, y: 19/50/81 %) | `buttons` en `src/config/invitation.ts` |
 | Forma de botones | Flor amarilla de 8 pétalos en SVG (sin fondo), con ícono y texto adentro | `src/components/ActionButtons.tsx`, `src/components/flowerBlobPath.ts`, `src/app/globals.css` |
 | Textos / nombre | "Aurorita" | `src/config/invitation.ts` |
 
@@ -50,8 +50,8 @@ Todo lo editable está en **`src/config/invitation.ts`**:
   - `diameter`: diámetro del área clickeable en % del ancho del video.
   - La posición se recalcula con el rectángulo real del video (`object-fit: cover`), así que queda alineada en desktop y celular.
 - `hint`: textos del marco de ayuda.
-- `menu.background`: imagen a pantalla completa que se muestra al presionar la flor.
-- `buttons`: posición de cada botón en % del viewport (`x`, `y`); el punto es el centro del botón. Por defecto: Invitación derecha arriba, Ubicación izquierda al centro y Confirmar Asistencia derecha abajo. El tamaño de los botones se adapta solo al viewport (variable CSS `--blob-size` en `.action-menu`).
+- `menu.background`: imagen que se muestra completa y a escala al presionar la flor.
+- `buttons`: posición de cada botón en % del **área que ocupa la imagen del menú** (`x`, `y`); el punto es el centro del botón. Por defecto: Invitación derecha arriba, Ubicación izquierda al centro y Confirmar Asistencia derecha abajo. El tamaño de los botones se calcula según el ancho de la imagen y el alto del viewport (variable CSS `--blob-size` en `.action-menu`), y la imagen se mide automáticamente al cargar para calcular su rectángulo `contain`.
 - `invitation.image` / `invitation.alt`: imagen y texto alternativo del modal.
 - `location.lat` / `location.lng`: ubicación para Google Maps.
 - `whatsapp.phone` (sin `+` ni espacios) y `whatsapp.message`.
@@ -71,7 +71,7 @@ Reemplaza `public/images/invitacion.png` por la imagen final (se recomienda form
 
 ## Cómo reemplazar el fondo del menú
 
-Reemplaza `public/images/menu-bg.jpg` por la versión final de la ilustración (mientras más resolución, más nítida se verá en pantallas grandes; se muestra con `object-fit: cover` ocupando toda la pantalla). Si usas otro nombre, actualiza `menu.background` en `src/config/invitation.ts`. La forma de los botones se puede ajustar en `src/components/flowerBlobPath.ts` (contorno SVG) y su tamaño en `--blob-size` dentro de `src/app/globals.css`.
+Reemplaza `public/images/menu-bg.jpg` por la versión final de la ilustración (mientras más resolución, más nítida se verá en pantallas grandes). La imagen se muestra siempre completa y proporcional (`object-fit: contain`): si su proporción es distinta a la de la pantalla, los bordes se rellenan con una copia desenfocada de la misma imagen y la imagen mantiene su escala. Los botones se ubican automáticamente en relación con el área visible de la imagen. Si usas otro nombre, actualiza `menu.background` en `src/config/invitation.ts`. La forma de los botones se puede ajustar en `src/components/flowerBlobPath.ts` (contorno SVG) y su tamaño en `src/components/InvitationExperience.tsx` (`blobSize`) / `--blob-size` en `src/app/globals.css`.
 
 ## Publicación en GitHub Pages
 
@@ -107,7 +107,7 @@ src/
     InvitationModal.tsx        modal con la imagen (<dialog> nativo)
     icons.tsx                  íconos SVG
   config/invitation.ts         toda la configuración editable
-  lib/                         geometría (object-fit: cover) y rutas con basePath
+  lib/                         geometría (object-fit: cover / contain) y rutas con basePath
 ```
 
 ## Notas
