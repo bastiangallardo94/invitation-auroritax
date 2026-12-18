@@ -35,17 +35,22 @@ export const invitationConfig = {
     ariaLabel: "Presionar la flor para continuar",
   },
 
+  /** Imagen que ocupa toda la pantalla cuando se presiona la flor. */
+  menu: {
+    background: "/images/menu-bg.jpg",
+  },
+
   /**
    * Posición de cada botón, en % del viewport (el punto es el centro del botón).
-   *  - desktop: pantallas grandes / horizontales
-   *  - compact: pantallas angostas o bajas (celulares)
+   * Están ordenados en vertical y alternados derecha / izquierda / derecha,
+   * repartidos de manera homogénea (19 %, 50 %, 81 %).
    * Estos valores son provisionales: luego definimos el lugar definitivo.
    */
   buttons: {
-    invitation: { desktop: { x: 16, y: 42 }, compact: { x: 50, y: 56 } },
-    location: { desktop: { x: 84, y: 42 }, compact: { x: 50, y: 70 } },
-    rsvp: { desktop: { x: 50, y: 85 }, compact: { x: 50, y: 84 } },
-  } satisfies Record<string, { desktop: Point; compact: Point }>,
+    invitation: { x: 70, y: 19 },
+    location: { x: 30, y: 50 },
+    rsvp: { x: 70, y: 81 },
+  } satisfies Record<string, Point>,
 
   invitation: {
     /** Imagen que se abre dentro del modal. Reemplaza public/images/invitacion.png */

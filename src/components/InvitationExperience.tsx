@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invitationConfig } from "@/config/invitation";
 import { getCoverRect, type Size } from "@/lib/geometry";
+import { withBasePath } from "@/lib/paths";
 import ActionButtons from "./ActionButtons";
 import FlowerHotspot from "./FlowerHotspot";
 import HintCallout from "./HintCallout";
@@ -110,6 +111,17 @@ export default function InvitationExperience() {
         </>
       ) : null}
 
+      {phase === "menu" ? (
+        <div className="menu-stage">
+          <img
+            className="menu-stage__bg"
+            src={withBasePath(invitationConfig.menu.background)}
+            alt=""
+            draggable={false}
+          />
+        </div>
+      ) : null}
+
       {burst ? (
         <PetalBurst
           key={burst.key}
@@ -120,10 +132,7 @@ export default function InvitationExperience() {
       ) : null}
 
       {phase === "menu" ? (
-        <ActionButtons
-          compact={compact}
-          onOpenInvitation={() => setModalOpen(true)}
-        />
+        <ActionButtons onOpenInvitation={() => setModalOpen(true)} />
       ) : null}
 
       <InvitationModal open={modalOpen} onClose={() => setModalOpen(false)} />

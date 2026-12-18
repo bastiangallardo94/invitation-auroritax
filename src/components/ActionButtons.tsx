@@ -1,80 +1,125 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import {
   getMapsUrl,
   getWhatsAppUrl,
   invitationConfig,
   type Point,
 } from "@/config/invitation";
+import { BLOB_PATH } from "./flowerBlobPath";
 import { ChatIcon, EnvelopeIcon, PinIcon } from "./icons";
 
 type ActionButtonsProps = {
-  compact: boolean;
   onOpenInvitation: () => void;
 };
 
 type ActionItem = {
   id: "invitation" | "location" | "rsvp";
   label: string;
+  lines: string[];
   tone: "pink" | "purple" | "green";
   icon: ReactNode;
   delayMs: number;
+  floatDelayMs: number;
 };
 
 const ACTIONS: ActionItem[] = [
   {
     id: "invitation",
     label: "Invitación",
+    lines: ["Invitación"],
     tone: "pink",
     icon: <EnvelopeIcon />,
-    delayMs: 140,
+    delayMs: 160,
+    floatDelayMs: 0,
   },
   {
     id: "location",
     label: "Ubicación",
+    lines: ["Ubicación"],
     tone: "purple",
     icon: <PinIcon />,
-    delayMs: 270,
+    delayMs: 300,
+    floatDelayMs: 700,
   },
   {
     id: "rsvp",
     label: "Confirmar Asistencia",
+    lines: ["Confirmar", "Asistencia"],
     tone: "green",
     icon: <ChatIcon />,
-    delayMs: 400,
+    delayMs: 440,
+    floatDelayMs: 1400,
   },
 ];
 
-function getPosition(id: ActionItem["id"], compact: boolean): Point {
-  const position = invitationConfig.buttons[id];
-  return compact ? position.compact : position.desktop;
+/** Flor amarilla de 8 pétalos (forma de los botones), sin fondo. */
+function FlowerBlob() {
+  const gradientId = `blob-gold-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
+  return (
+    <svg
+      className="action-btn__blob"
+      viewBox="0 0 1000 1000"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFD964" />
+          <stop offset="0.52" stopColor="#F7C447" />
+          <stop offset="1" stopColor="#EDB02E" />
+        </linearGradient>
+      </defs>
+      {/* Borde inferior para dar profundidad */}
+      <path d={BLOB_PATH} fill="#B87A12" transform="translate(0 30)" />
+      {/* Flor principal */}
+      <path
+        d={BLOB_PATH}
+        fill={`url(#${gradientId})`}
+        stroke="#FFE9A6"
+        strokeWidth="10"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 /**
- * Tres botones que aparecen alrededor del centro al presionar la flor.
- * La forma es provisional; las posiciones se ajustan en src/config/invitation.ts
+ * Tres botones con forma de flor amarilla, ordenados en vertical y alternados
+ * derecha / izquierda / derecha. Las posiciones se ajustan en
+ * src/config/invitation.ts (buttons).
  */
-export default function ActionButtons({
-  compact,
-  onOpenInvitation,
-}: ActionButtonsProps) {
+export default function ActionButtons({ onOpenInvitation }: ActionButtonsProps) {
   return (
     <nav className="action-menu" aria-label="Opciones de la invitación">
       {ACTIONS.map((action) => {
-        const position = getPosition(action.id, compact);
+        const position: Point = invitationConfig.buttons[action.id];
         const slotStyle = {
           left: `${position.x}%`,
           top: `${position.y}%`,
           "--slot-delay": `${action.delayMs}ms`,
+          "--float-delay": `${action.floatDelayMs}ms`,
         } as CSSProperties;
 
         const content = (
           <>
-            <span className="action-btn__icon" aria-hidden="true">
-              {action.icon}
+            <FlowerBlob />
+            <span className="action-btn__content">
+              <span className="action-btn__icon" aria-hidden="true">
+                {action.icon}
+              </span>
+              <span className="action-btn__label">
+                {action.lines.map((line, index) => (
+                  <span key={line} className="action-btn__line">
+                    {line}
+                    {index < action.lines.length - 1 ? " " : ""}
+                  </span>
+                ))}
+              </span>
             </span>
-            <span className="action-btn__label">{action.label}</span>
           </>
         );
 
@@ -82,24 +127,30 @@ export default function ActionButtons({
 
         return (
           <div key={action.id} className="action-slot" style={slotStyle}>
-            {action.id === "invitation" ? (
-              <button
-                type="button"
-                className={buttonClass}
-                onClick={onOpenInvitation}
-              >
-                {content}
-              </button>
-            ) : (
-              <a
-                className={buttonClass}
-                href={action.id === "location" ? getMapsUrl() : getWhatsAppUrl()}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {content}
-              </a>
-            )}
+            <div className="action-float">
+              {action.id === "invitation" ? (
+                <button
+                  type="button"
+                  className={buttonClass}
+                  onClick={onOpenInvitation}
+                  aria-label={action.label}
+                >
+                  {content}
+                </button>
+              ) : (
+                <a
+                  className={buttonClass}
+                  href={
+                    action.id === "location" ? getMapsUrl() : getWhatsAppUrl()
+                  }
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={action.label}
+                >
+                  {content}
+                </a>
+              )}
+            </div>
           </div>
         );
       })}
