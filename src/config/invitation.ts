@@ -5,27 +5,48 @@
  */
 
 export type Point = { x: number; y: number };
+export type VideoVariant = "mobile" | "desktop";
+
+type VideoSource = {
+  src: string;
+  poster: string;
+  fallbackImage: string;
+  /**
+   * Flor del último cuadro del video que la persona debe presionar.
+   * Coordenadas en % relativas al cuadro completo del video (no al viewport):
+   *  - x, y: centro de la flor (desde la esquina superior izquierda)
+   *  - diameter: diámetro del área clickeable, en % del ancho del video
+   */
+  flower: { x: number; y: number; diameter: number };
+};
 
 export const invitationConfig = {
   /** Nombre que se muestra en la pantalla de inicio (si el navegador bloquea el autoplay). */
   eventName: "Aurorita",
 
   video: {
-    /** Video local. Reemplaza el archivo en public/videos/invitacion.mp4 */
-    src: "/videos/invitacion.mp4",
-    /** Imagen que se ve mientras carga el video. */
-    poster: "/images/poster.jpg",
-    /** Si el video no carga, se muestra esta imagen y luego aparecen el aviso y la flor. */
-    fallbackImage: "/images/final-frame.jpg",
     /** Espera antes de mostrar el aviso cuando se usa la imagen de respaldo. */
     fallbackDelayMs: 2400,
+
     /**
-     * Flor del último cuadro del video que la persona debe presionar.
-     * Coordenadas en % relativas al cuadro completo del video (no al viewport):
-     *  - x, y: centro de la flor (desde la esquina superior izquierda)
-     *  - diameter: diámetro del área clickeable, en % del ancho del video
+     * Versión vertical HD (608×1080) para celulares en vertical (<= 640 px de ancho).
+     * Usa la edición para móvil y reemplaza el tramo final por un encuadre centrado
+     * en la flor con la abejita (el resto del video se conserva sin recomprimir).
      */
-    flower: { x: 48.9, y: 74.4, diameter: 28 },
+    mobile: {
+      src: "/videos/invitacion-movil.mp4",
+      poster: "/images/poster-movil.jpg",
+      fallbackImage: "/images/final-frame-movil.jpg",
+      flower: { x: 50.1, y: 74.4, diameter: 78 },
+    } satisfies VideoSource,
+
+    /** Versión original HD 1920×1080 (16:9) para desktop y pantallas horizontales. */
+    desktop: {
+      src: "/videos/invitacion.mp4",
+      poster: "/images/poster.jpg",
+      fallbackImage: "/images/final-frame.jpg",
+      flower: { x: 48.9, y: 74.4, diameter: 28 },
+    } satisfies VideoSource,
   },
 
   /** Marco de ayuda que aparece arriba a la derecha cuando termina el video. */

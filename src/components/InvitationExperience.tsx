@@ -7,8 +7,13 @@ import {
   useState,
   type SyntheticEvent,
 } from "react";
-import { invitationConfig } from "@/config/invitation";
-import { getContainRect, type Rect, type Size } from "@/lib/geometry";
+import { invitationConfig, type VideoVariant } from "@/config/invitation";
+import {
+  getContainRect,
+  getCoverRect,
+  type Rect,
+  type Size,
+} from "@/lib/geometry";
 import { withBasePath } from "@/lib/paths";
 import ActionButtons from "./ActionButtons";
 import FlowerHotspot from "./FlowerHotspot";
@@ -24,6 +29,12 @@ type Burst = { x: number; y: number; size: number; key: number };
 const MENU_FALLBACK_SIZE: Size = { width: 1452, height: 2520 };
 
 /**
+ * En celulares en vertical se usa el video vertical HD; en el resto
+ * (desktop, tablets y pantallas horizontales) se usa el video original 16:9.
+ */
+const MOBILE_VIDEO_QUERY = "(max-width: 640px) and (orientation: portrait)";
+
+/**
  * Flujo completo de la invitación:
  *  1. intro: video a pantalla completa (autoplay; si el navegador lo bloquea, botón para comenzar).
  *  2. ended: aviso arriba a la derecha + flor clickeable sobre el último cuadro.
@@ -33,6 +44,7 @@ const MENU_FALLBACK_SIZE: Size = { width: 1452, height: 2520 };
 export default function InvitationExperience() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>("intro");
+  const [videoVariant, setVideoVariant] = useState<VideoVariant | null>(null);
   const [viewport, setViewport] = useState<Size>({ width: 0, height: 0 });
   const [mediaSize, setMediaSize] = useState<Size>({ width: 16, height: 9 });
   const [menuImageSize, setMenuImageSize] = useState<Size>(MENU_FALLBACK_SIZE);
@@ -53,6 +65,9 @@ export default function InvitationExperience() {
           : { width: rect.width, height: rect.height },
       );
       setCompact(window.innerWidth <= 720 || window.innerHeight < 500);
+      setVideoVariant(
+        window.matchMedia(MOBILE_VIDEO_QUERY).matches ? "mobile" : "desktop",
+      );
     };
 
     update();
@@ -93,10 +108,15 @@ export default function InvitationExperience() {
     return () => window.clearTimeout(timeout);
   }, [burst]);
 
-  // Rectángulo que ocupa el video con object-fit: contain (completo, a escala)
-  // + zona clickeable de la flor.
-  const flower = invitationConfig.video.flower;
-  const videoRect = getContainRect(viewport, mediaSize);
+  // Rectángulo que ocupa el video + zona clickeable de la flor.
+  //  - mobile: object-fit: cover a pantalla completa (video vertical)
+  //  - desktop: object-fit: contain (video 16:9 completo, a escala)
+  const activeVideo = invitationConfig.video[videoVariant ?? "desktop"];
+  const flower = activeVideo.flower;
+  const videoRect =
+    videoVariant === "mobile"
+      ? getCoverRect(viewport, mediaSize)
+      : getContainRect(viewport, mediaSize);
   const hotspot = {
     x: videoRect.left + (flower.x / 100) * videoRect.width,
     y: videoRect.top + (flower.y / 100) * videoRect.height,
@@ -127,12 +147,18 @@ export default function InvitationExperience() {
       ref={rootRef}
       className={`experience${compact ? " experience--compact" : ""}`}
     >
-      <VideoStage onEnded={handleEnded} onMediaSize={handleMediaSize} />
+      {videoVariant ? (
+        <VideoStage
+          key={videoVariant}
+          variant={videoVariant}
+          onEnded={handleEnded}
+          onMediaSize={handleMediaSize}
+        />
+      ) : null}
 
       {phase === "ended" ? (
         <>
-          {/* La flor clickeable se recorta al área del video (la propia flor
-              puede quedar cortada por el borde del cuadro). */}
+          {/* La flor clickeable se recorta al área visible del video. */}
           <div
             className="hotspot-layer"
             style={{

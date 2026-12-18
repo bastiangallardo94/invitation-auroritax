@@ -7,30 +7,39 @@ import {
   useState,
   type SyntheticEvent,
 } from "react";
-import { invitationConfig } from "@/config/invitation";
+import { invitationConfig, type VideoVariant } from "@/config/invitation";
 import type { Size } from "@/lib/geometry";
 import { withBasePath } from "@/lib/paths";
 import { PlayIcon, SoundIcon } from "./icons";
 
 type VideoStageProps = {
+  variant: VideoVariant;
   onEnded: () => void;
   onMediaSize: (size: Size) => void;
 };
 
 /**
  * Video local a pantalla completa.
- * - El video se muestra completo y a escala (object-fit: contain, 16:9), sin
- *   recortes ni zoom. Una copia muda y desenfocada del mismo video rellena el
- *   resto de la pantalla (bordes), igual que el fondo del menú.
+ * - variant "mobile": video vertical HD (608×1080) a pantalla completa con
+ *   object-fit: cover, nítido y sin fondos desenfocados.
+ * - variant "desktop": video original HD (1920×1080) completo y a escala
+ *   (object-fit: contain); una copia muda y desenfocada rellena los bordes.
  * - Intenta reproducir automáticamente con sonido.
  * - Si el navegador bloquea el autoplay, muestra un botón "Toca para comenzar".
  * - Si el video no existe o falla, usa una imagen de respaldo y avanza solo.
  */
-export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
+export default function VideoStage({
+  variant,
+  onEnded,
+  onMediaSize,
+}: VideoStageProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const backdropRef = useRef<HTMLVideoElement>(null);
   const [blocked, setBlocked] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const isMobile = variant === "mobile";
+  const videoConfig = invitationConfig.video[variant];
 
   const fail = useCallback(() => {
     setBlocked(false);
@@ -142,21 +151,23 @@ export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
     onEnded();
   };
 
-  const videoSrc = withBasePath(invitationConfig.video.src);
-  const posterSrc = withBasePath(invitationConfig.video.poster);
-  const fallbackSrc = withBasePath(invitationConfig.video.fallbackImage);
+  const videoSrc = withBasePath(videoConfig.src);
+  const posterSrc = withBasePath(videoConfig.poster);
+  const fallbackSrc = withBasePath(videoConfig.fallbackImage);
 
   return (
-    <div className="video-stage">
+    <div className={`video-stage video-stage--${variant}`}>
       {failed ? (
         <>
-          <img
-            className="video-stage__backdrop"
-            src={fallbackSrc}
-            alt=""
-            aria-hidden="true"
-            draggable={false}
-          />
+          {!isMobile ? (
+            <img
+              className="video-stage__backdrop"
+              src={fallbackSrc}
+              alt=""
+              aria-hidden="true"
+              draggable={false}
+            />
+          ) : null}
           <img
             className="video-stage__media"
             src={fallbackSrc}
@@ -167,20 +178,22 @@ export default function VideoStage({ onEnded, onMediaSize }: VideoStageProps) {
         </>
       ) : (
         <>
-          {/* Copia muda y desenfocada que rellena los bordes de la pantalla */}
-          <video
-            ref={backdropRef}
-            className="video-stage__backdrop"
-            src={videoSrc}
-            poster={posterSrc}
-            muted
-            playsInline
-            preload="auto"
-            tabIndex={-1}
-            aria-hidden="true"
-            disablePictureInPicture
-          />
-          {/* Video principal: completo y a escala (object-fit: contain) */}
+          {/* En desktop: copia muda y desenfocada que rellena los bordes */}
+          {!isMobile ? (
+            <video
+              ref={backdropRef}
+              className="video-stage__backdrop"
+              src={videoSrc}
+              poster={posterSrc}
+              muted
+              playsInline
+              preload="auto"
+              tabIndex={-1}
+              aria-hidden="true"
+              disablePictureInPicture
+            />
+          ) : null}
+          {/* Video principal (mobile: cover a pantalla completa / desktop: contain a escala) */}
           <video
             ref={videoRef}
             className="video-stage__media"

@@ -119,6 +119,15 @@ a {
   mask-composite: intersect;
 }
 
+/* Mobile: el video vertical HD ocupa toda la pantalla (cover), nítido y sin
+   fondos desenfocados ni bordes suaves. */
+.video-stage--mobile .video-stage__media {
+  object-fit: cover;
+  object-position: center;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 /* ---------- Pantalla "Toca para comenzar" (solo si el autoplay con sonido es bloqueado) ---------- */
 
 .start-overlay {
