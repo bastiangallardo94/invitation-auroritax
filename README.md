@@ -25,7 +25,7 @@ El video final ya está integrado. Quedan algunos elementos de ejemplo listos pa
 | Video desktop (16:9) | Video original HD 1920×1080, 19 s, ~9,5 MB. Stream de video **sin recomprimir** (idéntico al original); audio AAC 192k normalizado a ≈ -16 LUFS | `public/videos/invitacion.mp4` |
 | Poster / respaldo | Primer y último cuadro de cada versión (desktop y móvil) | `public/images/poster.jpg`, `final-frame.jpg`, `poster-movil.jpg`, `final-frame-movil.jpg` |
 | Flor clickeable | Móvil: `x: 50.1, y: 74.4, diameter: 78` (flor centrada). Desktop: `x: 48.9, y: 74.4, diameter: 28`. El área clickeable se recorta al área visible del video | `video.mobile.flower` / `video.desktop.flower` en `src/config/invitation.ts` |
-| Imagen de invitación | Tarjeta de ejemplo "Aurorita" (1080×1350) | `public/images/invitacion.png` |
+| Imagen de invitación | Invitación final "¡Mi primer añito!" (1200×1600, JPG original) | `public/images/invitacion.jpg` |
 | Fondo del menú | Imagen ilustrada de flores (upscale 4x de la referencia, 1452×2520), mostrada completa y a escala sobre un fondo desenfocado | `public/images/menu-bg.jpg` |
 | Ubicación | Coordenadas `-33.634346, -71.248665` → `https://maps.google.com/?q=-33.634346,-71.248665` | `location` en `src/config/invitation.ts` |
 | Posición de botones | Verticales y alternados derecha / izquierda / derecha (x: 68/32/68 % del área de la imagen, y: 19/50/81 %) | `buttons` en `src/config/invitation.ts` |
@@ -73,7 +73,7 @@ Todo lo editable está en **`src/config/invitation.ts`**:
 
 ## Cómo reemplazar la invitación
 
-Reemplaza `public/images/invitacion.png` por la imagen final (se recomienda formato vertical 4:5, por ejemplo 1080×1350). El modal la muestra completa, ajustándola al alto de la pantalla. Si usas otro nombre o formato, actualiza `invitation.image` en la configuración.
+La invitación final está en `public/images/invitacion.jpg` (1200×1600). Si la reemplazas, mantén un formato vertical (por ejemplo 3:4 o 4:5); el modal la muestra completa, ajustándola al alto de la pantalla. Si usas otro nombre o formato, actualiza `invitation.image` (y `invitation.alt`) en `src/config/invitation.ts`.
 
 ## Cómo reemplazar el fondo del menú
 

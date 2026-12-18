@@ -75,9 +75,9 @@ export const invitationConfig = {
   } satisfies Record<string, Point>,
 
   invitation: {
-    /** Imagen que se abre dentro del modal. Reemplaza public/images/invitacion.png */
-    image: "/images/invitacion.png",
-    alt: "Invitación de Aurorita",
+    /** Imagen que se abre dentro del modal (public/images/invitacion.jpg). */
+    image: "/images/invitacion.jpg",
+    alt: "Invitación de Aurorita: ¡Mi primer añito! Sábado 9 de enero, 11:00 AM, Camino Villa Alegre, Parcela 29, lote 1, Melipilla.",
   },
 
   location: {
