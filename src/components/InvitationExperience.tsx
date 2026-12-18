@@ -131,13 +131,25 @@ export default function InvitationExperience() {
 
       {phase === "ended" ? (
         <>
-          <FlowerHotspot
-            x={hotspot.x}
-            y={hotspot.y}
-            size={hotspot.size}
-            onClick={handleFlowerClick}
-            label={invitationConfig.hint.ariaLabel}
-          />
+          {/* La flor clickeable se recorta al área del video (la propia flor
+              puede quedar cortada por el borde del cuadro). */}
+          <div
+            className="hotspot-layer"
+            style={{
+              left: videoRect.left,
+              top: videoRect.top,
+              width: videoRect.width,
+              height: videoRect.height,
+            }}
+          >
+            <FlowerHotspot
+              x={(flower.x / 100) * videoRect.width}
+              y={(flower.y / 100) * videoRect.height}
+              size={(flower.diameter / 100) * videoRect.width}
+              onClick={handleFlowerClick}
+              label={invitationConfig.hint.ariaLabel}
+            />
+          </div>
           <HintCallout />
         </>
       ) : null}

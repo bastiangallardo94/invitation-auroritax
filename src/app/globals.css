@@ -370,11 +370,19 @@ a {
 
 /* ---------- Flor clickeable sobre el video ---------- */
 
+.hotspot-layer {
+  position: absolute;
+  z-index: 25;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .flower-hotspot {
   position: absolute;
   z-index: 25;
   padding: 0;
   cursor: pointer;
+  pointer-events: auto;
   background: transparent;
   border: 0;
   border-radius: 50%;

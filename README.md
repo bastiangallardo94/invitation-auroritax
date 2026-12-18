@@ -4,7 +4,7 @@ Invitación web interactiva hecha con **Next.js (App Router) + React + TypeScrip
 
 ## Flujo
 
-1. **Video a pantalla completa**: al cargar la página se intenta reproducir `public/videos/invitacion.mp4` **completo y a escala** (`object-fit: contain`, 16:9, sin recortes ni zoom); una copia muda y desenfocada del mismo video rellena los bordes de la pantalla.
+1. **Video a pantalla completa**: al cargar la página se intenta reproducir `public/videos/invitacion.mp4` **completo y a escala** (`object-fit: contain`, en su proporción original vertical 608×1080, sin recortes ni zoom); una copia muda y desenfocada del mismo video rellena los bordes de la pantalla.
    - Si el navegador bloquea el autoplay con sonido, aparece una pantalla **"Toca para comenzar"**; al tocarla el video se reproduce con audio.
    - Si el video no existe o falla, se muestra `public/images/final-frame.jpg` y el flujo continúa automáticamente.
 2. **Aviso + flor**: cuando termina el video, el último cuadro queda de fondo y aparece un marco arriba a la derecha: **"Ayuda a Aurorita a polinizar"**. La flor del video queda marcada con un anillo animado y es clickeable.
@@ -19,9 +19,9 @@ El video final ya está integrado. Quedan algunos elementos de ejemplo listos pa
 
 | Elemento | Estado actual | Dónde se reemplaza |
 | --- | --- | --- |
-| Video | Video final "cara aurorita" (1920×1080, 19 s, con audio; H.264 High@4.1 + AAC 160k, ~4,4 MB; audio normalizado a ≈ -16 LUFS) | `public/videos/invitacion.mp4` |
+| Video | Video final editado para móvil (`Video_aurorita_editado`, 608×1080 vertical, 19 s, con audio; H.264 High@4.0 + AAC 160k, ~2,6 MB; audio normalizado a ≈ -16 LUFS) | `public/videos/invitacion.mp4` |
 | Poster / respaldo | Primer y último cuadro del video final | `public/images/poster.jpg`, `public/images/final-frame.jpg` |
-| Flor clickeable | Calibrada sobre el último cuadro del video final (`x: 48.9, y: 74.4, diameter: 28`) | `video.flower` en `src/config/invitation.ts` |
+| Flor clickeable | Calibrada sobre el último cuadro del video final (`x: 21.9, y: 74.4, diameter: 68`); la flor queda cortada por el borde izquierdo del cuadro y el área clickeable se recorta al área del video | `video.flower` en `src/config/invitation.ts` |
 | Imagen de invitación | Tarjeta de ejemplo "Aurorita" (1080×1350) | `public/images/invitacion.png` |
 | Fondo del menú | Imagen ilustrada de flores (upscale 4x de la referencia, 1452×2520), mostrada completa y a escala sobre un fondo desenfocado | `public/images/menu-bg.jpg` |
 | Ubicación | Coordenadas `-33.634346, -71.248665` → `https://maps.google.com/?q=-33.634346,-71.248665` | `location` en `src/config/invitation.ts` |
